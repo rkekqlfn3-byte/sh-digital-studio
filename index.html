@@ -47,9 +47,13 @@ async function start(){
     remember();
     try{frame.contentWindow.addEventListener('hashchange',remember)}catch{}
   });
-  frame.src=route(history.state?.studioRoute)||new URL('index.html',appRoot).href;
+  const requested=new URLSearchParams(location.hash.slice(1)).get('p')||'';
+  const entry=new URL('index.html',appRoot);
+  if(/^(?:post|project)\/[a-z0-9-]+$/.test(requested))entry.hash=requested;
+  frame.src=route(history.state?.studioRoute)||entry.href;
   document.querySelector('main').hidden=true;
   frame.hidden=false;
 }
+window.addEventListener('hashchange',()=>{history.replaceState(null,'');location.reload()});
 start().catch(()=>{statusText.textContent='작업실을 열 수 없습니다. 공유 링크 전체를 확인한 뒤 새로고침해 주세요.'});
 </script></body></html>
