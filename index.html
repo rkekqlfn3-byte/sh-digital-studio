@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><link rel="icon" href="data:,"><title>SH DIGITAL STUDIO · 공유 작업실</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#f7f8f1;color:#183c30;font:17px/1.65 system-ui,sans-serif}main{max-width:34rem;margin:19vh auto;padding:1.6rem}h1{font-size:clamp(1.8rem,5vw,2.6rem);line-height:1.2}iframe{border:0;width:100%;height:100dvh;display:block}[hidden]{display:none}</style></head>
+<body><main><h1>공유 작업실</h1><p role="status" id="status">초대받은 공유 링크 전체를 열어 주세요.</p></main><iframe hidden title="SH DIGITAL STUDIO 홈페이지" allow="fullscreen; clipboard-write" allowfullscreen></iframe>
+<script>
+'use strict';
+const key=new URLSearchParams(location.hash.slice(1)).get('k');
+const statusText=document.getElementById('status');
+async function start(){
+  if(!key)return;
+  if(!/^[A-Za-z0-9_-]{43}$/.test(key))throw Error();
+  statusText.textContent='작업실을 여는 중입니다…';
+  const workerURL=new URL('worker.js',location.href).href;
+  navigator.serviceWorker.addEventListener('message',event=>{
+    if(event.source?.scriptURL===workerURL && event.data==='restore' && event.ports[0]) event.ports[0].postMessage(key);
+  });
+  await navigator.serviceWorker.register('worker.js',{scope:'./'});
+  const registration=await navigator.serviceWorker.ready;
+  if(!navigator.serviceWorker.controller) await new Promise((resolve,reject)=>{
+    const timer=setTimeout(()=>reject(Error()),12000);
+    navigator.serviceWorker.addEventListener('controllerchange',()=>{clearTimeout(timer);resolve()},{once:true});
+  });
+  const channel=new MessageChannel();
+  const ready=new Promise((resolve,reject)=>{
+    const timer=setTimeout(()=>reject(Error()),20000);
+    channel.port1.onmessage=e=>{clearTimeout(timer);channel.port1.close();e.data===true?resolve():reject(Error())};
+  });
+  registration.active.postMessage({unlock:key},[channel.port2]);
+  await ready;
+  const frame=document.querySelector('iframe');
+  frame.src='app/index.html';
+  document.querySelector('main').hidden=true;
+  frame.hidden=false;
+}
+start().catch(()=>{statusText.textContent='작업실을 열 수 없습니다. 공유 링크 전체를 확인한 뒤 새로고침해 주세요.'});
+</script></body></html>
