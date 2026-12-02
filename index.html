@@ -28,7 +28,26 @@ async function start(){
   registration.active.postMessage({unlock:key},[channel.port2]);
   await ready;
   const frame=document.querySelector('iframe');
-  frame.src='app/index.html';
+  const appRoot=new URL('app/',location.href);
+  function route(value){
+    if(typeof value!=='string'||value.length>1200)return null;
+    try{
+      const u=new URL(value,appRoot);
+      if(u.origin===appRoot.origin&&u.pathname.startsWith(appRoot.pathname)&&u.pathname.endsWith('.html'))return u.pathname+u.search+u.hash;
+    }catch{}
+    return null;
+  }
+  function remember(){
+    try{
+      const current=route(frame.contentWindow.location.href);
+      if(current)history.replaceState({studioRoute:current},'');
+    }catch{}
+  }
+  frame.addEventListener('load',()=>{
+    remember();
+    try{frame.contentWindow.addEventListener('hashchange',remember)}catch{}
+  });
+  frame.src=route(history.state?.studioRoute)||new URL('index.html',appRoot).href;
   document.querySelector('main').hidden=true;
   frame.hidden=false;
 }
