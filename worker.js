@@ -1,6 +1,6 @@
 'use strict';
 const base=new URL(self.registration.scope);
-const catalogFile='8b2f182ad5b3690ee90ff101846d4a504d091d62.bin';
+const catalogFile='eca812beb9644cc4d3bd192bd8059680d1d43bd1.bin';
 const appPath=base.pathname+'app/';
 let vault=null;
 let restoring=null;
