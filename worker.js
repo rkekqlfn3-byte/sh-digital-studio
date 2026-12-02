@@ -1,5 +1,6 @@
 'use strict';
 const base=new URL(self.registration.scope);
+const catalogFile='24d6ca339c8b332fe25df8886a1e968313cf514b.bin';
 const appPath=base.pathname+'app/';
 let vault=null;
 let restoring=null;
@@ -15,7 +16,7 @@ async function unlock(encoded){
   if(typeof encoded!=='string'||!/^[\w-]{43}$/.test(encoded))throw Error();
   const raw=Uint8Array.from(atob(encoded.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0));
   const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
-  const index=JSON.parse(new TextDecoder().decode(await decrypt(key,'catalog.bin')));
+  const index=JSON.parse(new TextDecoder().decode(await decrypt(key,catalogFile)));
   if(!Array.isArray(index)||!index.some(row=>row[0]==='index.html'))throw Error();
   vault={key,files:new Map(index.map(([path,name,type])=>[path,{name,type}]))};
 }
